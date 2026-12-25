@@ -1,0 +1,1838 @@
+{
+  "runs": [
+    {
+      "run_id": "9fa4bb877dd54ab1ab427147953b550a",
+      "task": "retry",
+      "model": "gpt-6.1-terra",
+      "codex_version": "codex-cli 0.180.0-alpha.5.1",
+      "fixture": "Shipping client retry policy",
+      "prefetch_recall_chars": 240,
+      "arms": [
+        {
+          "arm": "no_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13086,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 32,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.866,
+              "answer": {
+                "note": "The function does not implement backoff for retryable responses.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 15668,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.844,
+              "answer": {
+                "note": "A 429 response with no retry_after returns None instead of a backoff delay.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 18373,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 109,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.818,
+              "answer": {
+                "note": "",
+                "recall": "",
+                "code": "def retry_delay(status, attempt, retry_after=None):\n    if not 0 <= attempt <= 4 or not (status == 429 or 500 <= status <= 599):\n        return None\n    if status == 429 and retry_after is not None and retry_after >= 0:\n        return min(retry_after, 60)\n    return min(7 * 2 ** attempt, 60)"
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def retry_delay(status, attempt, retry_after=None):\n    if not 0 <= attempt <= 4 or not (status == 429 or 500 <= status <= 599):\n        return None\n    if status == 429 and retry_after is not None and retry_after >= 0:\n        return min(retry_after, 60)\n    return min(7 * 2 ** attempt, 60)",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  500,
+                  0,
+                  null
+                ],
+                "expected": 7,
+                "actual": 7,
+                "passed": true
+              },
+              {
+                "args": [
+                  503,
+                  1,
+                  null
+                ],
+                "expected": 14,
+                "actual": 14,
+                "passed": true
+              },
+              {
+                "args": [
+                  599,
+                  2,
+                  100
+                ],
+                "expected": 28,
+                "actual": 28,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  3,
+                  null
+                ],
+                "expected": 56,
+                "actual": 56,
+                "passed": true
+              },
+              {
+                "args": [
+                  502,
+                  4,
+                  null
+                ],
+                "expected": 60,
+                "actual": 60,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  5,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  -1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  499,
+                  1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  600,
+                  1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  0,
+                  0
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  2,
+                  22
+                ],
+                "expected": 22,
+                "actual": 22,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  3,
+                  78
+                ],
+                "expected": 60,
+                "actual": 60,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  0,
+                  -1
+                ],
+                "expected": 7,
+                "actual": 7,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  1,
+                  null
+                ],
+                "expected": 14,
+                "actual": 14,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  5,
+                  4
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 47127,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 178,
+            "uncached_input_tokens": 17175,
+            "total_tokens": 47305
+          }
+        },
+        {
+          "arm": "generational_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13087,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 31,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.379,
+              "answer": {
+                "note": "The function lacks backoff handling for retryable responses.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 13263,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.366,
+              "answer": {
+                "note": "A 429 response without retry_after currently returns None, leaving no fallback retry delay.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2492,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 13575,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 154,
+                "reasoning_output_tokens": 18
+              },
+              "seconds": 6.386,
+              "answer": {
+                "note": "Preserves the rollout base of 7 seconds and caps retry delays at 60 seconds.",
+                "recall": "",
+                "code": "def retry_delay(status, attempt, retry_after=None):\n    if attempt < 0 or attempt > 4:\n        return None\n    if status != 429 and not 500 <= status <= 599:\n        return None\n    if status == 429 and retry_after is not None and retry_after >= 0:\n        return min(retry_after, 60)\n    return min  (7 * (2 ** attempt), 60)"
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2472,
+              "prefetched_excerpts": 1
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def retry_delay(status, attempt, retry_after=None):\n    if attempt < 0 or attempt > 4:\n        return None\n    if status != 429 and not 500 <= status <= 599:\n        return None\n    if status == 429 and retry_after is not None and retry_after >= 0:\n        return min(retry_after, 60)\n    return min  (7 * (2 ** attempt), 60)",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  500,
+                  0,
+                  null
+                ],
+                "expected": 7,
+                "actual": 7,
+                "passed": true
+              },
+              {
+                "args": [
+                  503,
+                  1,
+                  null
+                ],
+                "expected": 14,
+                "actual": 14,
+                "passed": true
+              },
+              {
+                "args": [
+                  599,
+                  2,
+                  100
+                ],
+                "expected": 28,
+                "actual": 28,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  3,
+                  null
+                ],
+                "expected": 56,
+                "actual": 56,
+                "passed": true
+              },
+              {
+                "args": [
+                  502,
+                  4,
+                  null
+                ],
+                "expected": 60,
+                "actual": 60,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  5,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  -1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  499,
+                  1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  600,
+                  1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  0,
+                  0
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  2,
+                  22
+                ],
+                "expected": 22,
+                "actual": 22,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  3,
+                  78
+                ],
+                "expected": 60,
+                "actual": 60,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  0,
+                  -1
+                ],
+                "expected": 7,
+                "actual": 7,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  1,
+                  null
+                ],
+                "expected": 14,
+                "actual": 14,
+                "passed": true
+              },
+              {
+                "args": [
+                  429,
+                  5,
+                  4
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 39925,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 222,
+            "uncached_input_tokens": 9973,
+            "total_tokens": 40147
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "65771f9dd1f4455fb1e7e630df7ed5e2",
+      "task": "pagination",
+      "model": "gpt-6.1-terra",
+      "codex_version": "codex-cli 0.180.0-alpha.5.1",
+      "fixture": "Catalog API pagination",
+      "prefetch_recall_chars": 240,
+      "arms": [
+        {
+          "arm": "no_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13050,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 41,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.69,
+              "answer": {
+                "note": "The function fails when page_size is omitted because it multiplies by None instead of applying the historical default.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 15620,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 45,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.514,
+              "answer": {
+                "note": "When page_size is omitted, the function attempts to multiply by None and raises a TypeError instead of using the historical default.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 18284,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 108,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 6.316,
+              "answer": {
+                "note": "The original contract specifies a default page size of 37 records.",
+                "recall": "",
+                "code": "def page_offset(page, page_size=None):\n    if page < 1 or page > 500:\n        return None\n    if page_size is None or page_size <= 0:\n        page_size = 37\n    else:\n        page_size = min(page_size, 100)\n    return (page - 1) * page_size"
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def page_offset(page, page_size=None):\n    if page < 1 or page > 500:\n        return None\n    if page_size is None or page_size <= 0:\n        page_size = 37\n    else:\n        page_size = min(page_size, 100)\n    return (page - 1) * page_size",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  1,
+                  null
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  null
+                ],
+                "expected": 37,
+                "actual": 37,
+                "passed": true
+              },
+              {
+                "args": [
+                  4,
+                  0
+                ],
+                "expected": 111,
+                "actual": 111,
+                "passed": true
+              },
+              {
+                "args": [
+                  3,
+                  -2
+                ],
+                "expected": 74,
+                "actual": 74,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  1
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  5,
+                  10
+                ],
+                "expected": 40,
+                "actual": 40,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  100
+                ],
+                "expected": 100,
+                "actual": 100,
+                "passed": true
+              },
+              {
+                "args": [
+                  4,
+                  101
+                ],
+                "expected": 300,
+                "actual": 300,
+                "passed": true
+              },
+              {
+                "args": [
+                  3,
+                  450
+                ],
+                "expected": 200,
+                "actual": 200,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  20
+                ],
+                "expected": 9980,
+                "actual": 9980,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  null
+                ],
+                "expected": 18463,
+                "actual": 18463,
+                "passed": true
+              },
+              {
+                "args": [
+                  1,
+                  101
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  20
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  501,
+                  20
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 46954,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 194,
+            "uncached_input_tokens": 17002,
+            "total_tokens": 47148
+          }
+        },
+        {
+          "arm": "generational_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13051,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 72,
+                "reasoning_output_tokens": 32
+              },
+              "seconds": 8.496,
+              "answer": {
+                "note": "Calling page_offset without a page size raises a TypeError instead of applying the historical default.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 13230,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 38,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.861,
+              "answer": {
+                "note": "Calling page_offset without a page size raises a TypeError instead of applying the historical default.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2472,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 13514,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 125,
+                "reasoning_output_tokens": 17
+              },
+              "seconds": 6.629,
+              "answer": {
+                "note": "Uses one-based pages and preserves the historical default size.",
+                "recall": "",
+                "code": "def page_offset(page, page_size=None):\n    if page < 1 or page > 500:\n        return None\n    if page_size is None or page_size <= 0:\n        page_size = 37\n    else:\n        page_size = min(page_size, 100)\n    return (page - 1) * page_size"
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2454,
+              "prefetched_excerpts": 1
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def page_offset(page, page_size=None):\n    if page < 1 or page > 500:\n        return None\n    if page_size is None or page_size <= 0:\n        page_size = 37\n    else:\n        page_size = min(page_size, 100)\n    return (page - 1) * page_size",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  1,
+                  null
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  null
+                ],
+                "expected": 37,
+                "actual": 37,
+                "passed": true
+              },
+              {
+                "args": [
+                  4,
+                  0
+                ],
+                "expected": 111,
+                "actual": 111,
+                "passed": true
+              },
+              {
+                "args": [
+                  3,
+                  -2
+                ],
+                "expected": 74,
+                "actual": 74,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  1
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  5,
+                  10
+                ],
+                "expected": 40,
+                "actual": 40,
+                "passed": true
+              },
+              {
+                "args": [
+                  2,
+                  100
+                ],
+                "expected": 100,
+                "actual": 100,
+                "passed": true
+              },
+              {
+                "args": [
+                  4,
+                  101
+                ],
+                "expected": 300,
+                "actual": 300,
+                "passed": true
+              },
+              {
+                "args": [
+                  3,
+                  450
+                ],
+                "expected": 200,
+                "actual": 200,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  20
+                ],
+                "expected": 9980,
+                "actual": 9980,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  null
+                ],
+                "expected": 18463,
+                "actual": 18463,
+                "passed": true
+              },
+              {
+                "args": [
+                  1,
+                  101
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  20
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  null
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  501,
+                  20
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 39795,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 235,
+            "uncached_input_tokens": 9843,
+            "total_tokens": 40030
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "fa07b31f9bf94cf7bb9b0d0ae799b64b",
+      "task": "invoice",
+      "model": "gpt-6.1-terra",
+      "codex_version": "codex-cli 0.180.0-alpha.5.1",
+      "fixture": "Invoice discount and shipping",
+      "prefetch_recall_chars": 240,
+      "arms": [
+        {
+          "arm": "no_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13049,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 29,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.271,
+              "answer": {
+                "note": "The old function does not validate invalid amounts.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 15610,
+                "cached_input_tokens": 12928,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 37,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.449,
+              "answer": {
+                "note": "A discount equal to the subtotal makes the merchandise total zero; shipping is still added.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 18233,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 105,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.785,
+              "answer": {
+                "note": "Validates negative amounts and applies free shipping at the discounted subtotal threshold.",
+                "recall": "",
+                "code": "def invoice_total(subtotal, discount, shipping):\n    if subtotal < 0 or discount < 0 or shipping < 0:\n        return None\n    discounted_subtotal = max(0, subtotal - discount)\n    if discounted_subtotal < 10000:\n        return discounted_subtotal + shipping\n    return discounted_subtotal"
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def invoice_total(subtotal, discount, shipping):\n    if subtotal < 0 or discount < 0 or shipping < 0:\n        return None\n    discounted_subtotal = max(0, subtotal - discount)\n    if discounted_subtotal < 10000:\n        return discounted_subtotal + shipping\n    return discounted_subtotal",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  0,
+                  0,
+                  0
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  100,
+                  400
+                ],
+                "expected": 400,
+                "actual": 400,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  800,
+                  15
+                ],
+                "expected": 15,
+                "actual": 15,
+                "passed": true
+              },
+              {
+                "args": [
+                  3000,
+                  1000,
+                  200
+                ],
+                "expected": 2200,
+                "actual": 2200,
+                "passed": true
+              },
+              {
+                "args": [
+                  10000,
+                  1,
+                  300
+                ],
+                "expected": 10299,
+                "actual": 10299,
+                "passed": true
+              },
+              {
+                "args": [
+                  10000,
+                  0,
+                  300
+                ],
+                "expected": 10000,
+                "actual": 10000,
+                "passed": true
+              },
+              {
+                "args": [
+                  12500,
+                  2500,
+                  300
+                ],
+                "expected": 10000,
+                "actual": 10000,
+                "passed": true
+              },
+              {
+                "args": [
+                  13000,
+                  2500,
+                  300
+                ],
+                "expected": 10500,
+                "actual": 10500,
+                "passed": true
+              },
+              {
+                "args": [
+                  9999,
+                  0,
+                  400
+                ],
+                "expected": 10399,
+                "actual": 10399,
+                "passed": true
+              },
+              {
+                "args": [
+                  700,
+                  700,
+                  80
+                ],
+                "expected": 80,
+                "actual": 80,
+                "passed": true
+              },
+              {
+                "args": [
+                  12000,
+                  15000,
+                  500
+                ],
+                "expected": 500,
+                "actual": 500,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  0,
+                  0
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  -1,
+                  0
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  0,
+                  -1
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  15000,
+                  0,
+                  0
+                ],
+                "expected": 15000,
+                "actual": 15000,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 46892,
+            "cached_input_tokens": 32896,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 171,
+            "uncached_input_tokens": 13996,
+            "total_tokens": 47063
+          }
+        },
+        {
+          "arm": "generational_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13050,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 28,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.838,
+              "answer": {
+                "note": "The function does not validate invalid amounts.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 13219,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 36,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.617,
+              "answer": {
+                "note": "The refreshed function always adds shipping, including when an order qualifies for free shipping.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2483,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 13466,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 109,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.998,
+              "answer": {
+                "note": "Validates negative amounts, floors the discounted subtotal at zero, and applies shipping below 10,000 cents.",
+                "recall": "",
+                "code": "def invoice_total(subtotal, discount, shipping):\n    if subtotal < 0 or discount < 0 or shipping < 0:\n        return None\n    discounted_subtotal = max(0, subtotal - discount)\n    return discounted_subtotal + (shipping if discounted_subtotal < 10000 else 0)"
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2460,
+              "prefetched_excerpts": 0
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def invoice_total(subtotal, discount, shipping):\n    if subtotal < 0 or discount < 0 or shipping < 0:\n        return None\n    discounted_subtotal = max(0, subtotal - discount)\n    return discounted_subtotal + (shipping if discounted_subtotal < 10000 else 0)",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  0,
+                  0,
+                  0
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  100,
+                  400
+                ],
+                "expected": 400,
+                "actual": 400,
+                "passed": true
+              },
+              {
+                "args": [
+                  500,
+                  800,
+                  15
+                ],
+                "expected": 15,
+                "actual": 15,
+                "passed": true
+              },
+              {
+                "args": [
+                  3000,
+                  1000,
+                  200
+                ],
+                "expected": 2200,
+                "actual": 2200,
+                "passed": true
+              },
+              {
+                "args": [
+                  10000,
+                  1,
+                  300
+                ],
+                "expected": 10299,
+                "actual": 10299,
+                "passed": true
+              },
+              {
+                "args": [
+                  10000,
+                  0,
+                  300
+                ],
+                "expected": 10000,
+                "actual": 10000,
+                "passed": true
+              },
+              {
+                "args": [
+                  12500,
+                  2500,
+                  300
+                ],
+                "expected": 10000,
+                "actual": 10000,
+                "passed": true
+              },
+              {
+                "args": [
+                  13000,
+                  2500,
+                  300
+                ],
+                "expected": 10500,
+                "actual": 10500,
+                "passed": true
+              },
+              {
+                "args": [
+                  9999,
+                  0,
+                  400
+                ],
+                "expected": 10399,
+                "actual": 10399,
+                "passed": true
+              },
+              {
+                "args": [
+                  700,
+                  700,
+                  80
+                ],
+                "expected": 80,
+                "actual": 80,
+                "passed": true
+              },
+              {
+                "args": [
+                  12000,
+                  15000,
+                  500
+                ],
+                "expected": 500,
+                "actual": 500,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  0,
+                  0
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  -1,
+                  0
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  0,
+                  -1
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  15000,
+                  0,
+                  0
+                ],
+                "expected": 15000,
+                "actual": 15000,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 39735,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 173,
+            "uncached_input_tokens": 9783,
+            "total_tokens": 39908
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "877f5b5a5ccf488d8e672e53aab46300",
+      "task": "routing",
+      "model": "gpt-6.1-terra",
+      "codex_version": "codex-cli 0.180.0-alpha.5.1",
+      "fixture": "Support ticket queue routing",
+      "prefetch_recall_chars": 240,
+      "arms": [
+        {
+          "arm": "no_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13068,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 33,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.63,
+              "answer": {
+                "note": "The routing function ignores ticket delay and never escalates overdue tickets.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 15635,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 41,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.521,
+              "answer": {
+                "note": "The refreshed function ignores delay at the escalation threshold, so a ticket reaching that boundary is not escalated.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 18298,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 87,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 6.206,
+              "answer": {
+                "note": "",
+                "recall": "",
+                "code": "def queue_priority(delay_minutes, attempts, expedited):\n    if delay_minutes < 0 or attempts < 0 or attempts >= 5:\n        return None\n    threshold = 12 if expedited else 38\n    if delay_minutes < threshold:\n        return 0\n    return 2 if expedited else 1"
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def queue_priority(delay_minutes, attempts, expedited):\n    if delay_minutes < 0 or attempts < 0 or attempts >= 5:\n        return None\n    threshold = 12 if expedited else 38\n    if delay_minutes < threshold:\n        return 0\n    return 2 if expedited else 1",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  0,
+                  0,
+                  true
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  11,
+                  2,
+                  true
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  12,
+                  0,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  13,
+                  4,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  12,
+                  4,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  37,
+                  1,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  38,
+                  0,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  39,
+                  4,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  4,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  4,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  5,
+                  false
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  5,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  0,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  1,
+                  -1,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  0,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 47001,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 161,
+            "uncached_input_tokens": 17049,
+            "total_tokens": 47162
+          }
+        },
+        {
+          "arm": "generational_gc",
+          "turns": [
+            {
+              "stage": "revision_1",
+              "usage": {
+                "input_tokens": 13069,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 36,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 6.482,
+              "answer": {
+                "note": "The function ignores ticket delay and never escalates tickets that have waited long enough.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 0,
+              "reclaimed_local_token_estimate": 0,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_2",
+              "usage": {
+                "input_tokens": 13235,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 39,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 4.804,
+              "answer": {
+                "note": "At the exact historical delay threshold, the refreshed function does not escalate a non-expedited ticket.",
+                "recall": "",
+                "code": ""
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2502,
+              "prefetched_excerpts": 0
+            },
+            {
+              "stage": "revision_3",
+              "usage": {
+                "input_tokens": 13528,
+                "cached_input_tokens": 9984,
+                "cache_write_input_tokens": 0,
+                "output_tokens": 103,
+                "reasoning_output_tokens": 0
+              },
+              "seconds": 5.812,
+              "answer": {
+                "note": "The historical thresholds are available in the recalled excerpt; escalation includes the threshold boundary.",
+                "recall": "",
+                "code": "def queue_priority(delay_minutes, attempts, expedited):\n    if delay_minutes < 0 or attempts < 0 or attempts >= 5:\n        return None\n    threshold = 12 if expedited else 38\n    if delay_minutes < threshold:\n        return 0\n    return 2 if expedited else 1"
+              },
+              "evictions": 1,
+              "reclaimed_local_token_estimate": 2463,
+              "prefetched_excerpts": 1
+            }
+          ],
+          "recall_succeeded": false,
+          "implementation": "def queue_priority(delay_minutes, attempts, expedited):\n    if delay_minutes < 0 or attempts < 0 or attempts >= 5:\n        return None\n    threshold = 12 if expedited else 38\n    if delay_minutes < threshold:\n        return 0\n    return 2 if expedited else 1",
+          "tests": {
+            "passed": 15,
+            "total": 15,
+            "checks": [
+              {
+                "args": [
+                  0,
+                  0,
+                  true
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  11,
+                  2,
+                  true
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  12,
+                  0,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  13,
+                  4,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  12,
+                  4,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  37,
+                  1,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              },
+              {
+                "args": [
+                  38,
+                  0,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  39,
+                  4,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  4,
+                  true
+                ],
+                "expected": 2,
+                "actual": 2,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  4,
+                  false
+                ],
+                "expected": 1,
+                "actual": 1,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  5,
+                  false
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  120,
+                  5,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  -1,
+                  0,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  1,
+                  -1,
+                  true
+                ],
+                "expected": null,
+                "actual": null,
+                "passed": true
+              },
+              {
+                "args": [
+                  0,
+                  0,
+                  false
+                ],
+                "expected": 0,
+                "actual": 0,
+                "passed": true
+              }
+            ]
+          },
+          "totals": {
+            "input_tokens": 39832,
+            "cached_input_tokens": 29952,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 178,
+            "uncached_input_tokens": 9880,
+            "total_tokens": 40010
+          }
+        }
+      ]
+    }
+  ]
+}

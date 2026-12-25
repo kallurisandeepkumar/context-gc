@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=58.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "context-gc"
+version = "0.1.0"
+description = "Generational Garbage Collection for LLM Context Windows — KV-cache-aware memory management, deterministic liveness analysis, and page-fault recall for AI agents."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "context-gc contributors"}
+]
+keywords = [
+    "llm",
+    "ai-agents",
+    "garbage-collection",
+    "context-window",
+    "kv-cache",
+    "prompt-caching",
+    "systems",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.optional-dependencies]
+tiktoken = ["tiktoken>=0.7.0"]
+cli = ["rich>=13.0.0"]
+dev = ["pytest>=7.0.0", "tiktoken>=0.7.0", "rich>=13.0.0"]
+
+[project.scripts]
+context-gc = "context_gc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
