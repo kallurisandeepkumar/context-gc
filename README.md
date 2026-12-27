@@ -1,5 +1,36 @@
 # `context-gc` — Generational Garbage Collection for LLM Context Windows
 
+[![CI](https://github.com/kallurisandeepkumar/context-gc/actions/workflows/ci.yml/badge.svg)](https://github.com/kallurisandeepkumar/context-gc/actions/workflows/ci.yml) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Zero dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](#drop-it-into-an-existing-agent-2-options)
+
+## Drop it into an existing agent (2 options)
+
+> Not on PyPI yet — install from GitHub: `pip install git+https://github.com/kallurisandeepkumar/context-gc` (or clone the repo and run with `PYTHONPATH=src`, as below).
+
+### Option 1: Proxy (no code changes)
+
+Run the local proxy, then point your existing OpenAI-compatible client at it:
+
+```bash
+PYTHONPATH=src python3 -m context_gc proxy --port 8787
+export OPENAI_BASE_URL=http://127.0.0.1:8787
+```
+
+### Option 2: Python SDK
+
+```python
+from context_gc import ContextGC, GCConfig
+
+gc = ContextGC(
+    session_id="agent-run-42",
+    config=GCConfig(pricing_preset="anthropic_sonnet"),
+)
+
+# Drop-in optimizer for any OpenAI-format agent loop
+opt_messages, opt_tools, events, cost = gc.optimize_openai_messages(
+    messages, tools=tools
+)
+```
+
 > **JVM-style generational memory management, deterministic liveness analysis, KV-cache-aware compaction, and reversible page-fault recall for long-running AI agents.**
 
 Zero external dependencies in the core package (Python 3.9+ stdlib), with optional extras for `tiktoken` and `rich`.
